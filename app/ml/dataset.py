@@ -61,6 +61,7 @@ def construire_jeu(
                     "facture_id": f.id,
                     "client_id": c.id,
                     "date_emission": f.date_emission,
+                    "date_echeance": f.date_echeance,
                     CIBLE: int(cible),
                 }
             )
