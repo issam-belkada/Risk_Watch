@@ -85,15 +85,15 @@ def calculer_features(
 def etiquette(facture: FactureSimple, aujourdhui: date) -> bool | None:
     """La réponse à prédire : retard de plus de 30 jours ?
 
-    True ou False si l'issue est connue à la date `aujourdhui`, None sinon.
+    Renvoie None tant que la fenêtre d'observation est incomplète, c'est-à-dire
+    tant que l'échéance date de 30 jours ou moins : garder seulement les factures
+    déjà payées dans cette période biaiserait le taux de retard vers le bas.
     """
+    if (aujourdhui - facture.date_echeance).days <= SEUIL_RETARD_JOURS:
+        return None
+
     paiement = facture.date_paiement
     if paiement is not None and paiement > aujourdhui:
         paiement = None  # ce paiement n'a pas encore eu lieu à cette date
 
-    retard = jours_de_retard(facture.date_echeance, paiement, aujourdhui)
-    if paiement is not None:
-        return retard > SEUIL_RETARD_JOURS
-    if retard > SEUIL_RETARD_JOURS:
-        return True  # impayée depuis plus de 30 jours : l'issue est certaine
-    return None  # trop tôt pour savoir
+    return jours_de_retard(facture.date_echeance, paiement, aujourdhui) > SEUIL_RETARD_JOURS

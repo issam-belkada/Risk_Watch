@@ -135,6 +135,7 @@ ECHEANCE = date(2026, 3, 31)
         (None, date(2026, 4, 30), None),
         (None, date(2026, 3, 20), None),
         (date(2026, 5, 10), date(2026, 4, 20), None),
+                (date(2026, 3, 25), date(2026, 4, 10), None),
     ],
 )
 def test_etiquette(paiement, aujourdhui, attendu):

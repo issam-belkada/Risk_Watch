@@ -166,8 +166,8 @@ def generer_factures(rng, clients: list[dict]) -> list[dict]:
 
 
 def resultat_connu(f: dict) -> bool:
-    """Payée, ou impayée depuis plus de 30 jours : l'issue est certaine."""
-    return f["date_paiement"] is not None or (AS_OF - f["date_echeance"]).days > 30
+    """Issue certaine : l'échéance remonte à plus de 30 jours."""
+    return (AS_OF - f["date_echeance"]).days > 30
 
 
 def retard_superieur_30j(f: dict) -> bool:
