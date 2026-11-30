@@ -117,3 +117,11 @@ def test_trop_de_lignes(monkeypatch):
 def test_fichier_vide():
     with pytest.raises(ImportErreur, match="vide"):
         lire_csv(b"")
+
+
+def test_limite_de_lignes_reglable():
+    valides, erreurs, nb = lire_csv(CSV_OK.encode(), max_lignes=10)
+    assert nb == 3
+
+    with pytest.raises(ImportErreur, match="maximum 1"):
+        lire_csv(CSV_OK.encode(), max_lignes=1)

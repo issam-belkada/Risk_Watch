@@ -21,7 +21,9 @@ class ImportErreur(Exception):
 
 def lire_csv(
     contenu: bytes,
+    max_lignes: int | None = None,
 ) -> tuple[list[tuple[int, FactureImport]], list[dict], int]:
+    limite = MAX_LIGNES if max_lignes is None else max_lignes
     try:
         texte = contenu.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -54,8 +56,8 @@ def lire_csv(
             continue
 
         nb_lignes += 1
-        if nb_lignes > MAX_LIGNES:
-            raise ImportErreur(f"Trop de lignes (maximum {MAX_LIGNES})")
+        if nb_lignes > limite:
+            raise ImportErreur(f"Trop de lignes (maximum {limite})")
 
         if delimiteur == ";" and "montant_ttc" in donnees:
             donnees["montant_ttc"] = donnees["montant_ttc"].replace(",", ".")

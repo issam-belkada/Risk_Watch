@@ -51,3 +51,9 @@ def test_fichiers_importables_par_l_api(tmp_path, monkeypatch):
     valides, erreurs, nb = lire_csv((tmp_path / "factures.csv").read_bytes())
     assert erreurs == []
     assert nb == len(valides) > 0
+
+
+def test_nombre_de_clients_reglable():
+    rng = np.random.default_rng(gd.SEED)
+
+    assert len(gd.generer_clients(rng, 7)) == 7

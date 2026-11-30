@@ -8,6 +8,7 @@ import csv
 import math
 from datetime import date, timedelta
 from pathlib import Path
+import argparse
 
 import numpy as np
 
@@ -80,10 +81,11 @@ def generer_siren(rng, deja_pris: set) -> str:
                 return siren
 
 
-def generer_clients(rng) -> list[dict]:
+def generer_clients(rng, n: int | None = None) -> list[dict]:
+    n = n or N_CLIENTS
     sirens: set = set()
     clients = []
-    for i in range(1, N_CLIENTS + 1):
+    for i in range(1, n + 1):
         age_ans = float(np.clip(rng.gamma(2.0, 6.0), 0.5, 60))
         clients.append(
             {
@@ -196,9 +198,9 @@ def afficher_resume(clients: list[dict], factures: list[dict]) -> None:
     print(f"Fichiers écrits dans : {SORTIE.resolve()}")
 
 
-def main() -> None:
+def main(n_clients: int | None = None) -> None:
     rng = np.random.default_rng(SEED)
-    clients = generer_clients(rng)
+    clients = generer_clients(rng, n_clients)
     factures = generer_factures(rng, clients)
     SORTIE.mkdir(exist_ok=True)
     ecrire_csv(SORTIE / "clients.csv", COLONNES_CLIENTS, clients)
@@ -207,4 +209,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--clients", type=int, default=None, help=f"nombre de clients (défaut : {N_CLIENTS})"
+    )
+    main(parser.parse_args().clients)

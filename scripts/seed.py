@@ -61,7 +61,9 @@ def peupler(db: Session) -> tuple[int, int]:
         clients_par_siren[c.siren] = client
     db.flush()
 
-    valides, erreurs, _ = lire_csv((DONNEES / "factures.csv").read_bytes())
+    valides, erreurs, _ = lire_csv(
+        (DONNEES / "factures.csv").read_bytes(), max_lignes=1_000_000
+    )
     if erreurs:
         raise SystemExit(f"factures.csv invalide : {erreurs[:3]}")
 
