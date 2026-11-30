@@ -12,8 +12,12 @@ COLONNES_NUMERIQUES = [
     "mois_emission",
     "nb_factures_passees",
     "nb_factures_echues",
+    "nb_factures_ouvertes",
     "retard_moyen_passe",
+    "retard_max_passe",
+    "retard_derniere_echue",
     "taux_retard_passe",
+    "taux_retard_30j_passe",
     "encours_actuel",
     "ratio_montant_moyen",
 ]
@@ -55,7 +59,13 @@ def calculer_features(
 
     # Factures dont on connaît déjà le comportement : payées ou échues à la date t.
     echues = [f for f in passees if paiement_connu(f) is not None or f.date_echeance < t]
-    retards = [jours_de_retard(f.date_echeance, paiement_connu(f), t) for f in echues]
+    couples = [(f, jours_de_retard(f.date_echeance, paiement_connu(f), t)) for f in echues]
+    retards = [r for _, r in couples]
+
+    # Le comportement observé sur la facture échue la plus récente.
+    retard_derniere_echue = (
+        max(couples, key=lambda c: (c[0].date_echeance, c[0].id))[1] if couples else 0
+    )
 
     encours = sum(f.montant for f in passees if paiement_connu(f) is None)
     montant_moyen = sum(f.montant for f in passees) / len(passees) if passees else None
@@ -73,9 +83,17 @@ def calculer_features(
         "tranche_effectif": client.tranche_effectif,
         "nb_factures_passees": len(passees),
         "nb_factures_echues": len(echues),
+        "nb_factures_ouvertes": len(passees) - len(echues),
         "retard_moyen_passe": sum(retards) / len(retards) if retards else 0.0,
+        "retard_max_passe": float(max(retards)) if retards else 0.0,
+        "retard_derniere_echue": float(retard_derniere_echue),
         "taux_retard_passe": (
             sum(1 for r in retards if r > 0) / len(retards) if retards else 0.0
+        ),
+        "taux_retard_30j_passe": (
+            sum(1 for r in retards if r > SEUIL_RETARD_JOURS) / len(retards)
+            if retards
+            else 0.0
         ),
         "encours_actuel": encours,
         "ratio_montant_moyen": facture.montant / montant_moyen if montant_moyen else 1.0,

@@ -17,13 +17,12 @@ CIBLE = "en_retard_30j"
 
 
 def construire_jeu(
-    db: Session, organisation_id: int, aujourdhui: date | None = None
+    db: Session, organisation_id: int, aujourdhui: date
 ) -> pd.DataFrame:
-    aujourdhui = aujourdhui or date.today()
-
     clients = db.scalars(
         select(Client).where(Client.organisation_id == organisation_id)
     ).all()
+    
     factures = db.scalars(
         select(Facture)
         .join(Client, Facture.client_id == Client.id)

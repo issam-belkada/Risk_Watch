@@ -43,6 +43,10 @@ def test_client_sans_historique():
     assert f["ratio_montant_moyen"] == 1.0
     assert f["age_entreprise_ans"] == pytest.approx(6.0, abs=0.01)
     assert f["mois_emission"] == 1
+    assert f["nb_factures_ouvertes"] == 0
+    assert f["retard_max_passe"] == 0.0
+    assert f["retard_derniere_echue"] == 0.0
+    assert f["taux_retard_30j_passe"] == 0.0
 
 
 def test_historique_paye_en_retard():
@@ -56,6 +60,10 @@ def test_historique_paye_en_retard():
     assert f["retard_moyen_passe"] == 30.0
     assert f["taux_retard_passe"] == 1.0
     assert f["encours_actuel"] == 0.0
+    assert f["nb_factures_ouvertes"] == 0
+    assert f["retard_max_passe"] == 30.0
+    assert f["retard_derniere_echue"] == 30.0
+    assert f["taux_retard_30j_passe"] == 0.0
 
 
 def test_pas_de_fuite_du_paiement_futur():
@@ -191,3 +199,19 @@ def test_features_identiques_avec_un_historique_tronque():
             verifiees += 1
 
     assert verifiees > 100
+
+
+def test_variables_de_comportement_recent():
+    p1 = fac(1, date(2026, 1, 1), date(2026, 1, 31), paiement=date(2026, 3, 15))
+    p2 = fac(2, date(2026, 1, 29), date(2026, 2, 28), paiement=date(2026, 3, 5))
+    p3 = fac(3, date(2026, 3, 20), date(2026, 4, 19))
+    n = fac(4, date(2026, 4, 1), date(2026, 5, 1))
+
+    f = calculer_features(n, CLIENT, [p1, p2, p3, n])
+
+    assert f["nb_factures_passees"] == 3
+    assert f["nb_factures_echues"] == 2
+    assert f["nb_factures_ouvertes"] == 1
+    assert f["retard_max_passe"] == 43.0
+    assert f["retard_derniere_echue"] == 5.0
+    assert f["taux_retard_30j_passe"] == 0.5

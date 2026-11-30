@@ -10,6 +10,7 @@ from app.database import SessionLocal
 from app.ml.dataset import CIBLE, construire_jeu
 from app.models import Organisation
 from scripts.seed import NOM_ORGANISATION
+from scripts.generate_data import AS_OF
 
 
 def taux_par(df: pd.DataFrame, colonne: str) -> pd.DataFrame:
@@ -25,7 +26,7 @@ def main() -> None:
         ).first()
         if organisation is None:
             raise SystemExit("Organisation de démo absente : lance python -m scripts.seed")
-        df = construire_jeu(db, organisation.id)
+        df = construire_jeu(db, organisation.id, AS_OF)
 
     print(f"{len(df)} factures exploitables")
     print(f"Taux de retard de plus de 30 jours : {df[CIBLE].mean():.1%}\n")

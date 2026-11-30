@@ -13,6 +13,7 @@ from app.ml.dataset import CIBLE, construire_jeu
 from app.ml.train import coefficients, decouper, entrainer, evaluer
 from app.models import Organisation
 from scripts.seed import NOM_ORGANISATION
+from scripts.generate_data import AS_OF
 
 DATE_COUPURE = date(2026, 1, 1)
 
@@ -26,7 +27,7 @@ def main() -> None:
         ).first()
         if organisation is None:
             raise SystemExit("Organisation de démo absente : lance python -m scripts.seed")
-        df = construire_jeu(db, organisation.id)
+        df = construire_jeu(db, organisation.id, AS_OF)
 
     pipeline, metriques = entrainer(df, DATE_COUPURE)
     _, test = decouper(df, DATE_COUPURE)
@@ -51,7 +52,7 @@ def main() -> None:
             "Régression logistique": {c: metriques[c] for c in colonnes},
         }
     ).round(3)
-    print(tableau, "\n")
+    print(tableau.to_string(), "\n")
     print(
         f"Brier : modèle {metriques['brier']:.4f}"
         f" | référence (taux constant) {metriques['brier_reference']:.4f}\n"
