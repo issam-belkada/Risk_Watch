@@ -1,12 +1,13 @@
 import jwt
 from dataclasses import dataclass
-from fastapi import Depends, HTTPException, Query
+from fastapi import Depends, HTTPException, Query, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
 from app.models import User
+from app.ml.modele import ModeleCharge
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -59,3 +60,13 @@ def get_pagination(
     decalage: int = Query(0, ge=0),
 ) -> Pagination:
     return Pagination(limite=limite, decalage=decalage)
+
+
+def get_modele(request: Request) -> ModeleCharge:
+    modele = request.app.state.modele
+    if modele is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Aucun modèle disponible : lance python -m scripts.entrainer_modele",
+        )
+    return modele
