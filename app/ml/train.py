@@ -166,3 +166,22 @@ def table_calibration(y_vrai, probabilites, n_classes: int = 5) -> pd.DataFrame:
     return df.groupby("classe", observed=True).agg(
         proba_moyenne=("p", "mean"), taux_observe=("y", "mean"), n=("y", "count")
     )
+
+
+def intervalle_auc_bootstrap(
+    y_vrai, score, n_tirages: int = 1000, graine: int = 0
+) -> tuple[float, float]:
+    """Intervalle à 95 % de l'AUC, par rééchantillonnage des factures du test."""
+    rng = np.random.default_rng(graine)
+    y = np.asarray(y_vrai)
+    s = np.asarray(score, dtype=float)
+
+    aucs = []
+    for _ in range(n_tirages):
+        idx = rng.integers(0, len(y), len(y))
+        if y[idx].min() == y[idx].max():
+            continue
+        aucs.append(roc_auc_score(y[idx], s[idx]))
+
+    bas, haut = np.percentile(aucs, [2.5, 97.5])
+    return float(bas), float(haut)
