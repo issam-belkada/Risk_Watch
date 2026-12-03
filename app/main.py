@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.ml import modele as registre
-from app.routers import auth, clients, factures, scores, users
+from app.routers import auth, clients, factures, scores, users, dashboard
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("app")
@@ -29,6 +29,7 @@ app.include_router(users.router)
 app.include_router(clients.router)
 app.include_router(factures.router)
 app.include_router(scores.router)
+app.include_router(dashboard.router)
 
 
 @app.get("/health", tags=["Santé"])
