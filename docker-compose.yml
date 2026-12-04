@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: riskwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-riskwatch}
+      POSTGRES_DB: riskwatch
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U riskwatch -d riskwatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: dev
+      DATABASE_URL: postgresql+psycopg://riskwatch:${POSTGRES_PASSWORD:-riskwatch}@db:5432/riskwatch
+      SECRET_KEY: ${SECRET_KEY:?Définis SECRET_KEY dans le fichier .env}
+    ports:
+      - "8000:8000"
+    volumes:
+      - modeles:/app/models
+      - donnees:/app/data
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  pgdata:
+  modeles:
+  donnees:
