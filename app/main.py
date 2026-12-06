@@ -2,6 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 
 from app.ml import modele as registre
 from app.routers import auth, clients, factures, scores, users, dashboard
@@ -31,6 +32,10 @@ app.include_router(factures.router)
 app.include_router(scores.router)
 app.include_router(dashboard.router)
 
+
+@app.get("/", include_in_schema=False)
+def accueil():
+    return RedirectResponse(url="/docs")
 
 @app.get("/health", tags=["Santé"])
 def health():
