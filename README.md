@@ -41,34 +41,51 @@ Python, FastAPI, Pydantic v2, SQLAlchemy 2, PostgreSQL, Alembic, pytest, scikit-
 
 **Conclusion :** le machine learning ne fait pas mieux que la règle simple sur ces données (intervalle de la différence sur le test : [−0,015 ; −0,002]). Le plafond vient du monde simulé, pas du volume : passer de 4 000 à 42 000 factures a resserré les mesures sans dépasser 0,69. La régression logistique est retenue pour ses **probabilités** (Brier 5 % meilleur qu'un taux constant), nécessaires au montant à risque, et pour ses coefficients lisibles. Elle est bien calibrée pour les risques élevés mais surestime d'environ 2 points les risques faibles.
 
-## Installation
+## Démarrage rapide (Docker)
 
-**Prérequis :** Python 3.12+, PostgreSQL.
+**Prérequis :** Docker et Docker Compose. Rien d'autre : PostgreSQL est fourni par un conteneur.
 
 ```bash
 git clone https://github.com/issam-belkada/Risk_Watch.git
 cd Risk_Watch
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env        # puis remplir DATABASE_URL et SECRET_KEY
-alembic upgrade head
+echo "SECRET_KEY=$(openssl rand -hex 32)" > .env
+docker compose up --build -d
 ```
 
-Créer le modèle et les données de démonstration :
+Puis, une seule fois, générer les données de démonstration et entraîner le modèle :
 
 ```bash
+docker compose exec api python -m scripts.generate_data --clients 3000
+docker compose exec api python -m scripts.seed
+docker compose exec api python -m scripts.entrainer_modele
+docker compose restart api
+```
+
+L'API est sur http://localhost:8000 (la racine redirige vers la documentation interactive, `/docs`).
+Compte de démonstration (développement uniquement) : `demo@riskwatch.fr` / `demo-riskwatch-2026`.
+
+Deux conteneurs sont lancés : `db` (image officielle `postgres:16`) et `api` (construite par le `Dockerfile`). Les migrations s'appliquent automatiquement au démarrage. Les données, la base et le modèle sont conservés dans des volumes Docker.
+
+| Commande | Effet |
+|---|---|
+| `docker compose down` | Arrête les conteneurs, garde les données |
+| `docker compose up -d` | Relance (ajouter `--build` si le code a changé) |
+| `docker compose down -v` | Supprime aussi la base, les données et le modèle |
+
+## Développement local (sans Docker)
+
+**Prérequis :** Python 3.12+, PostgreSQL.
+
+```bash
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # puis remplir DATABASE_URL, TEST_DATABASE_URL et SECRET_KEY
+alembic upgrade head
 python -m scripts.generate_data --clients 3000
 python -m scripts.seed
 python -m scripts.entrainer_modele
-```
-
-Lancer l'API :
-
-```bash
 uvicorn app.main:app --reload
 ```
-
-La documentation interactive est sur http://127.0.0.1:8000/docs. Compte de démonstration (développement uniquement) : `demo@riskwatch.fr`, mot de passe `demo-riskwatch-2026` (modifiable avec la variable `DEMO_PASSWORD`).
 
 ## Tests
 
