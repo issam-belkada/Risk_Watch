@@ -35,7 +35,7 @@ app.include_router(dashboard.router)
 
 @app.get("/", include_in_schema=False)
 def accueil():
-    return RedirectResponse(url="/docs")
+    return RedirectResponse(url="/redoc")
 
 @app.get("/health", tags=["Santé"])
 def health():
