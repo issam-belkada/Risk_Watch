@@ -1,122 +1,91 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { Sun, Moon } from "lucide-react";
+import { useTheme } from "./hooks/useTheme";
+import Button from "./components/ui/Button";
+import Card from "./components/ui/Card";
+import Input from "./components/ui/Input";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+    <main className="min-h-screen bg-background p-8 text-foreground transition-colors">
+      <div className="mx-auto max-w-4xl space-y-8">
+
+        <header className="flex items-center justify-between border-b border-border pb-6">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              RiskWatch
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Design System
+            </p>
+          </div>
+
+          <Button variant="outline" onClick={toggleTheme}>
+            {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+            {theme === "light" ? "Dark Mode" : "Light Mode"}
+          </Button>
+        </header>
+
+        <section className="space-y-2">
+          <h2 className="text-xl font-semibold">Components</h2>
+          <p className="text-sm text-muted-foreground">
+            Interface monochrome de RiskWatch.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </section>
 
-      <div className="ticks"></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card>
+            <p className="text-sm text-muted-foreground">Encours total</p>
+            <h3 className="mt-2 text-3xl font-semibold">
+              124 500 €
+            </h3>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Total des factures en cours
+            </p>
+          </Card>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <Card>
+            <p className="text-sm text-muted-foreground">Montant à risque</p>
+            <h3 className="mt-2 text-3xl font-semibold">
+              21 400 €
+            </h3>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Estimation du risque de retard
+            </p>
+          </Card>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <Card>
+          <h3 className="mb-5 font-semibold">Boutons</h3>
+          <div className="flex flex-wrap gap-3">
+            <Button>Primary</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+          </div>
+        </Card>
+
+        <Card>
+          <h3 className="mb-5 font-semibold">Formulaires</h3>
+          <div className="max-w-md space-y-4">
+            <Input
+              label="Nom du client"
+              placeholder="Ex : Entreprise Dupont"
+            />
+            <Input
+              label="Adresse email"
+              type="email"
+              placeholder="contact@entreprise.fr"
+            />
+            <Button className="w-full">Enregistrer</Button>
+          </div>
+        </Card>
+
+      </div>
+    </main>
+  );
 }
 
-export default App
+export default App;
