@@ -13,27 +13,36 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    request: Request,
     db: Session = Depends(get_db),
 ) -> User:
     erreur = HTTPException(
         status_code=401,
         detail="Identifiants invalides ou token expiré",
-        headers={"WWW-Authenticate": "Bearer"},
     )
+
+    token = request.cookies.get("access_token")
+
+    if not token:
+        raise erreur
 
     try:
         payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
+            token,
+            settings.secret_key,
+            algorithms=[settings.algorithm],
         )
-    except jwt.InvalidTokenError:
+
+        user_id = payload.get("sub")
+
+        if not isinstance(user_id, str) or not user_id.isdecimal():
+            raise erreur
+
+        user = db.get(User, int(user_id))
+
+    except (jwt.InvalidTokenError, ValueError, TypeError):
         raise erreur
 
-    user_id = payload.get("sub")
-    if user_id is None:
-        raise erreur
-
-    user = db.get(User, int(user_id))
     if user is None:
         raise erreur
 

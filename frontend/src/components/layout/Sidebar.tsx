@@ -1,36 +1,71 @@
-
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import type { UserRole } from "../../types/auth.types";
 
 interface SidebarProps {
   open: boolean;
   onClose: () => void;
 }
 
-const navigation = [
+interface NavigationItem {
+  name: string;
+  path: string;
+  roles: UserRole[];
+}
+
+interface NavigationGroup {
+  label: string;
+  items: NavigationItem[];
+}
+
+const allRoles: UserRole[] = ["lecteur", "analyste", "admin"];
+const analystRoles: UserRole[] = ["analyste", "admin"];
+const adminRoles: UserRole[] = ["admin"];
+
+const navigation: NavigationGroup[] = [
   {
     label: "MENU",
     items: [
-      { name: "Dashboard", path: "/" },
-      { name: "Factures", path: "/invoices" },
-      { name: "Clients", path: "/clients" },
-      { name: "Import CSV", path: "/import" },
+      { name: "Dashboard", path: "/", roles: allRoles },
+      { name: "Factures", path: "/invoices", roles: allRoles },
+      { name: "Clients", path: "/clients", roles: allRoles },
+      { name: "Paiements", path: "/payments", roles: allRoles },
+      { name: "Scores", path: "/scores", roles: allRoles },
+    ],
+  },
+  {
+    label: "ANALYSE",
+    items: [
+      { name: "Import CSV", path: "/import", roles: analystRoles },
     ],
   },
   {
     label: "ADMINISTRATION",
     items: [
-      { name: "Utilisateurs", path: "/users" },
+      { name: "Utilisateurs", path: "/users", roles: adminRoles },
+      { name: "Modèles ML", path: "/models", roles: adminRoles },
     ],
   },
   {
     label: "COMPTE",
     items: [
-      { name: "Mon profil", path: "/profile" },
+      { name: "Mon profil", path: "/profile", roles: allRoles },
     ],
   },
 ];
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
+  const { user } = useAuth();
+
+  const filteredNavigation = navigation
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        user ? item.roles.includes(user.role) : false
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <>
       {open && (
@@ -53,7 +88,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         </div>
 
         <nav className="flex-1 space-y-8 overflow-y-auto p-4">
-          {navigation.map((group) => (
+          {filteredNavigation.map((group) => (
             <div key={group.label}>
               <p className="mb-3 px-3 text-[10px] font-semibold tracking-widest text-muted-foreground">
                 {group.label}

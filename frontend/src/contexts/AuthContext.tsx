@@ -24,24 +24,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem("riskwatch-token");
-    setUser(null);
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+    }
   }, []);
 
   const login = async (credentials: LoginCredentials) => {
-    const tokenResponse = await authService.login(credentials);
-
-    localStorage.setItem("riskwatch-token", tokenResponse.access_token);
-
-    try {
-      const currentUser = await authService.me();
-      setUser(currentUser);
-    } catch (error) {
-      localStorage.removeItem("riskwatch-token");
-      setUser(null);
-      throw error;
-    }
+    const currentUser = await authService.login(credentials);
+    setUser(currentUser);
   };
 
   const register = async (data: RegisterData) => {
@@ -50,18 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const initializeAuth = async () => {
-      const token = localStorage.getItem("riskwatch-token");
-
-      if (!token) {
-        setIsLoading(false);
-        return;
-      }
-
       try {
         const currentUser = await authService.me();
         setUser(currentUser);
       } catch {
-        localStorage.removeItem("riskwatch-token");
         setUser(null);
       } finally {
         setIsLoading(false);
