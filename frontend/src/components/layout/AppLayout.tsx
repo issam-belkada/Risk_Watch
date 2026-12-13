@@ -20,7 +20,7 @@ export default function AppLayout() {
   const title = pageTitles[location.pathname] ?? "RiskWatch";
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen bg-background lg:ml-64">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
