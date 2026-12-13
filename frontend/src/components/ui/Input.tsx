@@ -28,12 +28,16 @@ export default function Input({
 
       <input
         id={inputId}
-        className={`h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-50 ${className}`}
+        className={`h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground transition-all duration-200 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 focus:shadow-[0_0_10px_rgba(34,211,238,0.12)] disabled:opacity-50 disabled:cursor-not-allowed ${
+          error
+            ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/30"
+            : ""
+        } ${className}`}
         {...props}
       />
 
       {error && (
-        <p className="text-xs text-foreground">{error}</p>
+        <p className="text-xs text-rose-500">{error}</p>
       )}
     </div>
   );

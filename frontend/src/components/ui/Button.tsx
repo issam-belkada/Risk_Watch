@@ -15,13 +15,13 @@ export default function Button({
 }: ButtonProps) {
   const variants = {
     primary:
-      "bg-primary text-primary-foreground hover:opacity-85",
+      "bg-cyan-400 text-slate-950 hover:bg-cyan-300 hover:shadow-[0_0_16px_rgba(34,211,238,0.25)]",
     secondary:
-      "bg-muted text-foreground hover:opacity-80",
+      "bg-violet-500/10 text-violet-600 hover:bg-violet-500/20 dark:text-violet-300",
     outline:
-      "border border-border bg-background text-foreground hover:bg-muted",
+      "border border-cyan-500/40 bg-background text-cyan-600 hover:border-cyan-400 hover:bg-cyan-500/10 dark:text-cyan-300",
     ghost:
-      "bg-transparent text-foreground hover:bg-muted",
+      "bg-transparent text-foreground hover:bg-cyan-500/10 hover:text-cyan-600 dark:hover:text-cyan-300",
   };
 
   const sizes = {
@@ -32,7 +32,7 @@ export default function Button({
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {children}
