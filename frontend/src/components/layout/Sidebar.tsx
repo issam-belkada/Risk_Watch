@@ -29,8 +29,6 @@ const navigation: NavigationGroup[] = [
       { name: "Dashboard", path: "/", roles: allRoles },
       { name: "Factures", path: "/invoices", roles: allRoles },
       { name: "Clients", path: "/clients", roles: allRoles },
-      { name: "Paiements", path: "/payments", roles: allRoles },
-      { name: "Scores", path: "/scores", roles: allRoles },
     ],
   },
   {

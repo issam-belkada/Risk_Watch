@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
@@ -11,6 +10,7 @@ const pageTitles: Record<string, string> = {
   "/users": "Utilisateurs",
   "/import": "Import CSV",
   "/profile": "Mon profil",
+  "/models": "Modèles ML",
 };
 
 export default function AppLayout() {
