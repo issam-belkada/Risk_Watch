@@ -246,10 +246,10 @@ export default function Clients() {
                   setForm({ ...form, tranche_effectif: event.target.value })
                 }
               >
-                <option value="micro">0-9</option>
-                <option value="petite">10-49</option>
-                <option value="moyenne">50-249</option>
-                <option value="grande">250+</option>
+                <option value="0-9">0-9</option>
+                <option value="10-49">10-49</option>
+                <option value="50-249">50-249</option>
+                <option value="250+">250+</option>
               </select>
             </div>
 
