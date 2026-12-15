@@ -41,7 +41,7 @@ def client(db):
         yield db
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as c:
+    with TestClient(app, headers={"Origin": settings.cors_origins[0]}) as c:
         yield c
     app.dependency_overrides.clear()
 
@@ -66,7 +66,9 @@ def make_headers(client):
             "/auth/login",
             data={"username": email, "password": mot_de_passe},
         )
-        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+        token = r.cookies.get("access_token")
+        assert token, "Le cookie access_token n'a pas été créé"
+        return {"Cookie": f"access_token={token}"}
 
     return _make
 
@@ -78,6 +80,8 @@ def se_connecter(client):
             "/auth/login",
             data={"username": email, "password": mot_de_passe},
         )
-        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+        token = r.cookies.get("access_token")
+        assert token, "Le cookie access_token n'a pas été créé"
+        return {"Cookie": f"access_token={token}"}
 
     return _login

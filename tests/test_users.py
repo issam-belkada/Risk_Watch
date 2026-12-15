@@ -8,7 +8,9 @@ BOB = {
 
 def headers_de(client, email, mot_de_passe):
     r = client.post("/auth/login", data={"username": email, "password": mot_de_passe})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    token = r.cookies.get("access_token")
+    assert token, "Le cookie access_token n'a pas été créé"
+    return {"Cookie": f"access_token={token}"}
 
 
 def test_lister_en_tant_qu_admin(client, make_headers):

@@ -40,8 +40,9 @@ def test_login_ok(client):
     )
 
     assert r.status_code == 200
-    assert r.json()["token_type"] == "bearer"
-    assert r.json()["access_token"]
+    assert r.cookies.get("access_token")
+    assert r.headers["set-cookie"].startswith("access_token=")
+    assert "HttpOnly" in r.headers["set-cookie"]
 
 
 def test_login_mauvais_mot_de_passe(client):
@@ -69,12 +70,12 @@ def test_me_sans_token(client):
 
 
 def test_me_token_invalide(client):
-    r = client.get("/auth/me", headers={"Authorization": "Bearer pas.un.vrai.token"})
+    r = client.get("/auth/me", headers={"Cookie": "access_token=pas.un.vrai.token"})
 
     assert r.status_code == 401
 
 
-def test_me_avec_token(client, make_headers):
+def test_me_avec_cookie(client, make_headers):
     headers = make_headers()
 
     r = client.get("/auth/me", headers=headers)
