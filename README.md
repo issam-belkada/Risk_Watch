@@ -216,15 +216,6 @@ frontend/src/
 - Les rôles sont vérifiés **par l'API** ; l'interface masque seulement ce qui n'est pas accessible.
 - L'entraînement et le service utilisent **les mêmes fonctions** de calcul des variables.
 
-## Limites et pistes d'amélioration
-
-- Données synthétiques uniquement.
-- Un seul modèle, entraîné par un script : pas de versionnage ni de ré-entraînement automatique.
-- Les scores sont recalculés à chaque requête : sur de gros volumes, il faudrait les précalculer.
-- Les retards ne sont pas plafonnés : une facture jamais payée peut dominer certaines variables.
-- Pas de jetons de rafraîchissement, pas de limitation du nombre de tentatives de connexion.
-- L'interface affiche seulement les 10 premiers clients et les 10 premières factures : la pagination existe dans l'API, pas encore dans l'interface. Les recherches et les totaux de ces pages portent donc sur ces lignes.
-- L'interface web n'a pas de tests automatisés et n'est pas incluse dans Docker Compose.
 
 ## Auteur
 
